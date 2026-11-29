@@ -19,7 +19,7 @@ jobs:
       - name: Apply payload and host sources
         run: |
           set -euo pipefail
-          cat _payload/p1a.b64 _payload/p1b.b64 _payload/p1c.b64 _payload/p1d.b64 _payload/part2.b64 \
+          cat _payload/p1a.b64 _payload/p1b.b64 _payload/p1c.b64 _payload/p1d.b64 _payload/part2.b64 _payload/tail.b64 \
             | tr -d '\n' | base64 -d > /tmp/payload.tgz
           gzip -t /tmp/payload.tgz
           tar tzf /tmp/payload.tgz
