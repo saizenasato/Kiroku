@@ -19,8 +19,10 @@ jobs:
       - name: Apply payload and host sources
         run: |
           set -euo pipefail
-          cat _payload/part1.b64 _payload/part2.b64 | tr -d '\n' | base64 -d > /tmp/payload.tgz
+          cat _payload/p1a.b64 _payload/p1b.b64 _payload/p1c.b64 _payload/p1d.b64 _payload/part2.b64 \
+            | tr -d '\n' | base64 -d > /tmp/payload.tgz
           gzip -t /tmp/payload.tgz
+          tar tzf /tmp/payload.tgz
           tar xzf /tmp/payload.tgz -C .
           RAW=https://raw.githubusercontent.com/saizenasato/ChibiExtensionRuntimeBridge/v2.0.2
           AIDL=chibi-bridge/src/main/aidl/io/chibi/bridge/ipc
@@ -37,7 +39,6 @@ jobs:
           curl -fsSL "$RAW/bridge-sdk/src/main/kotlin/io/chibi/bridge/sdk/ChibiRuntime.kt" -o "$KT/sdk/ChibiRuntime.kt"
           curl -fsSL "$RAW/bridge-sdk/src/main/res/xml/chibi_host_paths.xml" -o chibi-bridge/src/main/res/xml/chibi_host_paths.xml
           rm -rf _payload
-          sed -i "s/runtime-host package id/Runtime host package/" /dev/null || true
           git config user.name "chibi-ci"
           git config user.email "chibi-ci@users.noreply.github.com"
           git add -A
