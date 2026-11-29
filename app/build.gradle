@@ -111,6 +111,7 @@ android {
 }
 
 dependencies {
+    implementation project(':chibi-bridge')
 
 //  FireBase
     googleImplementation platform('com.google.firebase:firebase-bom:33.0.0')

@@ -11,10 +11,14 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import ani.dantotsu.R
 import ani.dantotsu.databinding.ActivityExtensionsBinding
+import ani.dantotsu.extensions.chibi.ChibiRuntimeHost
+import ani.dantotsu.settings.chibihost.ChibiRuntimeHostSheet
+import ani.dantotsu.settings.chibihost.ExtensionQuickGuideSheet
 import ani.dantotsu.initActivity
 import ani.dantotsu.media.MediaType
 import ani.dantotsu.navBarHeight
@@ -28,6 +32,9 @@ import ani.dantotsu.themes.ThemeManager
 import ani.dantotsu.util.customAlertDialog
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 class ExtensionsActivity : AppCompatActivity() {
@@ -186,6 +193,22 @@ class ExtensionsActivity : AppCompatActivity() {
         binding.settingsContainer.updateLayoutParams<ViewGroup.MarginLayoutParams> {
             topMargin = statusBarHeight
             bottomMargin = navBarHeight
+        }
+
+        binding.runtimeHostButton.setOnClickListener {
+            ChibiRuntimeHostSheet().show(supportFragmentManager, "chibiRuntimeHost")
+        }
+
+        lifecycleScope.launch {
+            val hostInstalled = withContext(Dispatchers.IO) {
+                ChibiRuntimeHost.isHostInstalled(applicationContext)
+            }
+            when {
+                !hostInstalled ->
+                    ChibiRuntimeHostSheet().show(supportFragmentManager, "chibiRuntimeHost")
+                ExtensionQuickGuideSheet.shouldShow(this@ExtensionsActivity) ->
+                    ExtensionQuickGuideSheet().show(supportFragmentManager, "chibiQuickGuide")
+            }
         }
     }
 

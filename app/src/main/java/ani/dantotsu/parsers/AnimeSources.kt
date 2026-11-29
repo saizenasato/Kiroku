@@ -3,6 +3,8 @@ package ani.dantotsu.parsers
 import ani.dantotsu.Lazier
 import ani.dantotsu.cloudstream.CloudStreamRuntime
 import ani.dantotsu.cloudstream.CloudStreamSourceAdapter
+import ani.dantotsu.extensions.chibi.ChibiAnimeParser
+import ani.dantotsu.extensions.chibi.ChibiRuntimeHost
 import ani.dantotsu.lazyList
 import ani.dantotsu.settings.saving.PrefManager
 import ani.dantotsu.settings.saving.PrefName
@@ -55,8 +57,14 @@ object AnimeSources : WatchSources() {
             if (takenNames.add(source.name)) source
             else Lazier(source.factory, "${source.name} (CloudStream)")
         }
-        return installed + cloudStream + Lazier({ OfflineAnimeParser() }, "Downloaded")
+        return installed + cloudStream + createParsersFromChibi() + Lazier({ OfflineAnimeParser() }, "Downloaded")
     }
+
+    /** Sources installed in the Chibi runtime host (Aniyomi/Tachiyomi extensions). */
+    private fun createParsersFromChibi(): List<Lazier<BaseParser>> =
+        ChibiRuntimeHost.animeSources.value.map { source ->
+            Lazier({ ChibiAnimeParser(source) }, source.name)
+        }
 
     fun performReorderAnimeSources() {
         // Remove the downloaded source from the list to avoid duplicates

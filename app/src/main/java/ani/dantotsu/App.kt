@@ -14,6 +14,7 @@ import ani.dantotsu.cloudstream.CloudStreamExtensionManager
 import ani.dantotsu.cloudstream.CloudStreamRepositoryManager
 import ani.dantotsu.cloudstream.CloudStreamRuntime
 import ani.dantotsu.connections.comments.CommentsAPI
+import ani.dantotsu.extensions.chibi.ChibiRuntimeHost
 import ani.dantotsu.connections.crashlytics.CrashlyticsInterface
 import ani.dantotsu.notifications.TaskScheduler
 import ani.dantotsu.others.DisabledReports
@@ -130,6 +131,11 @@ class App : Application() {
             mangaExtensionManager.findAvailableExtensions()
             Logger.log("Manga Extensions: ${mangaExtensionManager.installedExtensionsFlow.first().map { it.name }}")
             MangaSources.init(mangaExtensionManager.installedExtensionsFlow)
+        }
+        // Bind the Chibi runtime host and pull the extension sources it executes.
+        // Extensions are no longer DEX-loaded inside this process.
+        applicationScope.launch {
+            ChibiRuntimeHost.connect(this@App)
         }
         applicationScope.launch {
             novelExtensionManager = Injekt.get()

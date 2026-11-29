@@ -52,6 +52,15 @@
             android:orientation="horizontal">
 
             <ImageButton
+                android:id="@+id/runtimeHostButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?android:attr/selectableItemBackground"
+                android:contentDescription="Runtime bridge setup"
+                app:srcCompat="@drawable/ic_extension"
+                app:tint="?attr/colorOnBackground" />
+
+            <ImageButton
                 android:id="@+id/testButton"
                 android:layout_width="48dp"
                 android:layout_height="48dp"

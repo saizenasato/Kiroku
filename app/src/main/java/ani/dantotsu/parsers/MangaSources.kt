@@ -1,6 +1,8 @@
 package ani.dantotsu.parsers
 
 import ani.dantotsu.Lazier
+import ani.dantotsu.extensions.chibi.ChibiMangaParser
+import ani.dantotsu.extensions.chibi.ChibiRuntimeHost
 import ani.dantotsu.lazyList
 import ani.dantotsu.settings.saving.PrefManager
 import ani.dantotsu.settings.saving.PrefName
@@ -14,6 +16,9 @@ object MangaSources : MangaReadSources() {
     @Volatile
     var isInitialized = false
 
+    @Volatile
+    private var installedExtensions: List<MangaExtension.Installed> = emptyList()
+
     suspend fun init(fromExtensions: StateFlow<List<MangaExtension.Installed>>) {
         pinnedMangaSources =
             PrefManager.getNullableVal<List<String>>(PrefName.MangaSourcesOrder, null)
@@ -21,23 +26,35 @@ object MangaSources : MangaReadSources() {
 
         // Initialize with the first value from StateFlow
         val initialExtensions = fromExtensions.first()
-        list = createParsersFromExtensions(initialExtensions) + Lazier(
-            { OfflineMangaParser() },
-            "Downloaded"
-        )
+        installedExtensions = initialExtensions
+        list = buildSourceList(initialExtensions)
         isInitialized = true
 
         // Update as StateFlow emits new values
         fromExtensions.collect { extensions ->
-            list = sortPinnedMangaSources(
-                createParsersFromExtensions(extensions),
-                pinnedMangaSources
-            ) + Lazier(
-                { OfflineMangaParser() },
-                "Downloaded"
-            )
+            installedExtensions = extensions
+            list = buildSourceList(extensions)
         }
     }
+
+    /** Rebuilds the source list after the runtime host reported new sources. */
+    fun refresh() {
+        if (!isInitialized) return
+        list = buildSourceList(installedExtensions)
+    }
+
+    private fun buildSourceList(
+        extensions: List<MangaExtension.Installed>
+    ): List<Lazier<BaseParser>> = sortPinnedMangaSources(
+        createParsersFromExtensions(extensions) + createParsersFromChibi(),
+        pinnedMangaSources
+    ) + Lazier({ OfflineMangaParser() }, "Downloaded")
+
+    /** Sources installed in the Chibi runtime host (Aniyomi/Tachiyomi extensions). */
+    private fun createParsersFromChibi(): List<Lazier<BaseParser>> =
+        ChibiRuntimeHost.mangaSources.value.map { source ->
+            Lazier({ ChibiMangaParser(source) }, source.name)
+        }
 
     fun performReorderMangaSources() {
         //remove the downloaded source from the list to avoid duplicates
